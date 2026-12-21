@@ -1,12 +1,16 @@
-# Privacy-Preserving Banking AI System
+# Banking data privacy and churn prediction
 
-Hệ thống AI pipeline đa tác tử (multi-agent) cho dự đoán khách hàng rời bỏ (churn prediction)
-với cơ chế bảo vệ quyền riêng tư dữ liệu ngân hàng.
+**Henry Le** · Python · XGBoost · Random Forest
 
-## Tuân thủ pháp luật
+This study uses 80,000 synthetic banking records. XGBoost predicts churn. A separate random forest checks whether the processed features still reveal a customer's home province.
 
-- **Nghị định 13/2023/NĐ-CP** — Bảo vệ dữ liệu cá nhân
-- **Luật BVDLCN 2025** (Luật số 91/2025/QH15) — Luật Bảo vệ dữ liệu cá nhân
+**Reading the results.** The four Transformer names in the [simulation report](research_report.md) label scenarios calculated with fixed multipliers. The script trains a random forest for the attribute test. It does not run those four Transformer models or measure their speed and memory usage.
+
+## Giới hạn nghiên cứu
+
+Các chỉ số dự báo khách rời đi và các kịch bản mô phỏng rò rỉ dữ liệu trả lời hai câu hỏi khác nhau. Không dùng bảng xếp hạng mô phỏng để chọn mô hình triển khai. Việc thêm nhiễu Gaussian chưa xác lập ngân sách riêng tư hay chứng nhận tuân thủ pháp luật.
+
+[Mã đánh giá](run_privacy_evaluation.py) · [Đối chiếu kết quả XGBoost](https://github.com/henryledsai/Attack-Evaluation-Agent/blob/main/baseline_vs_optimized_report.md)
 
 ## Pipeline Architecture
 
@@ -25,7 +29,7 @@ InputAgent → PIIDetectionAgent → TokenizationAgent → HashingAgent
 | **TokenizationAgent** | Thay thế PII text bằng token UUID |
 | **HashingAgent** | Hash SHA-256 + salt cột ID, xóa cột gốc |
 | **DeTokenizationAgent** | Khôi phục dữ liệu gốc từ token_map |
-| **PrivacyMLAgent** | Thêm Differential Privacy noise |
+| **PrivacyMLAgent** | Thêm nhiễu Gaussian |
 | **FeatureEngineeringAgent** | Tạo feature cho churn prediction |
 | **ChurnPredictionAgent** | Train XGBoost model |
 | **SecureResponseAgent** | Trả response an toàn (không chứa PII) |
@@ -34,13 +38,13 @@ InputAgent → PIIDetectionAgent → TokenizationAgent → HashingAgent
 
 - **PII Tokenization**: Thay thế giá trị PII bằng UUID token
 - **SHA-256 Salted Hashing**: Hash cột ID với salt, xóa cột gốc
-- **Differential Privacy**: Thêm Gaussian noise vào dữ liệu tài chính nhạy cảm
+- **Thêm nhiễu**: Thêm Gaussian noise vào dữ liệu tài chính nhạy cảm
 - **PII Column Removal**: Xóa hoàn toàn cột PII gốc trước khi train
 - **Security Verification**: Kiểm tra bảo mật trước khi đưa dữ liệu vào model
 
 ## Dataset
 
-Vietnam Bank Churn Dataset 2025  
+Vietnam Bank Churn Dataset 2025
 Kaggle: https://www.kaggle.com/datasets/tranhuunhan/vietnam-bank-churn-dataset-2025
 
 ## Kết quả (Optimized Model — F2-score objective)
@@ -63,8 +67,21 @@ Kaggle: https://www.kaggle.com/datasets/tranhuunhan/vietnam-bank-churn-dataset-2
 
 Python, Pandas, NumPy, Scikit-learn, XGBoost
 
-## Cách chạy
+
+## Chạy cục bộ
+
+Dùng môi trường Python riêng và chạy từ thư mục gốc của dự án. Lệnh dưới tạo một giá trị ngẫu nhiên cho phiên làm việc hiện tại.
 
 ```bash
+python -m pip install -r requirements.txt
+export HASH_SALT="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 python main.py
 ```
+
+Trên Windows PowerShell, thay dòng `export` bằng lệnh sau trước khi chạy `python main.py`.
+
+```powershell
+$env:HASH_SALT = python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Mỗi lần chạy tạo lại cặp tệp `output/secured_data.csv` và `output/secure_mapping.json`. Bảng ánh xạ cho phép khôi phục thông tin gốc. Giữ tệp này ở máy cá nhân, không đưa lên Git hoặc gửi kèm kết quả. Chỉ dùng dữ liệu mô phỏng. Không dùng dữ liệu khách hàng thật.

@@ -1,5 +1,6 @@
 import json
 import os
+import tempfile
 import pandas as pd
 from datetime import datetime
 
@@ -165,8 +166,19 @@ def _save_secure_mapping(token_map, hash_map, row_map):
         "token_to_row": row_map.get("token_to_row", {}),
     }
 
-    with open(SECURE_MAP_FILE, "w", encoding="utf-8") as f:
-        json.dump(map_data, f, ensure_ascii=False, indent=2)
+    # Create a private file before replacing the previous mapping.
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=OUTPUT_DIR, prefix=".mapping-", delete=False
+        ) as f:
+            temp_path = f.name
+            json.dump(map_data, f, ensure_ascii=False, indent=2)
+        os.replace(temp_path, SECURE_MAP_FILE)
+        temp_path = None
+    finally:
+        if temp_path is not None:
+            os.unlink(temp_path)
 
     print(f"[SAVE] Unified secure mapping (CONFIDENTIAL): {os.path.abspath(SECURE_MAP_FILE)}")
     print(f"[SAVE]   -> {map_data['_metadata']['total_tokens']} tokens, "

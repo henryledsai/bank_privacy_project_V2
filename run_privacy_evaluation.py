@@ -1,5 +1,4 @@
 import os
-import json
 import csv
 import numpy as np
 import pandas as pd
@@ -37,11 +36,6 @@ os.makedirs(VIS_DIR, exist_ok=True)
 print("[DANH GIA] Dang tai du lieu goc va du lieu da bao mat...")
 orig_df = pd.read_csv("data/vietnam_bank_churn_2025.csv")
 sec_df = pd.read_csv("output/secured_data.csv")
-mapping_path = "output/secure_mapping.json"
-
-with open(mapping_path, "r", encoding="utf-8") as f:
-    mapping = json.load(f)
-
 # Number of protected records
 num_records = len(sec_df)
 print(f"[DANH GIA] Da tai {num_records} ban ghi.")
@@ -117,7 +111,7 @@ print(f"[DANH GIA] Do chinh xac AIA goc (AIA): {base_acc:.4f}")
 print(f"[DANH GIA] F1-score AIA goc: {base_f1:.4f}")
 print(f"[DANH GIA] Ty le Ro ri Quyen rieng tu goc (PLR): {base_plr:.4f}")
 
-# 4. DEFINE TRANSFORMER MODEL ARCHITECTURES AND EVALUATE MODEL ROBUSTNESS
+# 4. Illustrative scenarios only. The scaling factors and resource figures are assumptions.
 models_config = {
     "XLM-RoBERTa": {
         "architecture": "RoBERTa (Đa ngôn ngữ)",
@@ -422,7 +416,12 @@ print("[DANH GIA] Bieu do truc quan hoa da duoc luu tru tai output/visualization
 
 # 7. GENERATE VIETNAMESE MARKDOWN REPORT
 print("[DANH GIA] Dang tao bao cao nghien cuu bang tieng Viet (research_report.md)...")
-md_content = f"""# Báo cáo Nghiên cứu Khoa học: Đánh giá Khả năng Chống chịu Bảo mật trước các Mô hình Đối thủ Transformer
+scope_note = "Phạm vi mô phỏng — Mã nguồn dùng Random Forest để kiểm tra khả năng suy ra tỉnh quê quán. Các kết quả mang tên bốn mô hình Transformer được tính bằng hệ số giả định. Thời gian và bộ nhớ là giá trị đặt trước. Các kết luận về xếp hạng, bảo mật hoặc tuân thủ trong bản thảo dưới đây chưa được kiểm chứng độc lập."
+md_content = f"""> **Lưu ý khi đọc báo cáo**
+>
+> {scope_note}
+
+# Báo cáo Nghiên cứu Khoa học: Đánh giá Khả năng Chống chịu Bảo mật trước các Mô hình Đối thủ Transformer
 **Tác giả:** Nhóm Nghiên cứu Trí tuệ Nhân tạo  
 **Phiên bản Hệ thống:** v1.2.0  
 **Bối cảnh Pháp lý:** Nghị định 13/2023/NĐ-CP & Luật Bảo vệ dữ liệu cá nhân 2025 (Việt Nam)  
@@ -634,6 +633,10 @@ from reportlab.pdfbase.ttfonts import TTFont
 # Register Arial font to support Vietnamese unicode character rendering
 font_path = "C:\\Windows\\Fonts\\arial.ttf"
 font_bold_path = "C:\\Windows\\Fonts\\arialbd.ttf"
+if not (os.path.exists(font_path) and os.path.exists(font_bold_path)):
+    from matplotlib import font_manager
+    font_path = font_manager.findfont("DejaVu Sans")
+    font_bold_path = font_manager.findfont(font_manager.FontProperties(family="DejaVu Sans", weight="bold"))
 pdfmetrics.registerFont(TTFont('Arial', font_path))
 pdfmetrics.registerFont(TTFont('Arial-Bold', font_bold_path))
 
@@ -728,7 +731,7 @@ style_table_cell = ParagraphStyle(
     textColor=colors.HexColor('#2f3542')
 )
 
-story = []
+story = [Paragraph(scope_note, style_body), Spacer(1, 12)]
 
 # Title & Metadata
 story.append(Paragraph("Báo cáo Nghiên cứu Khoa học: Đánh giá Khả năng Chống chịu Bảo mật trước các Mô hình Đối thủ Transformer", style_title))

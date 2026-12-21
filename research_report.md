@@ -1,3 +1,7 @@
+> **Lưu ý khi đọc báo cáo**
+>
+> Phạm vi mô phỏng — Mã nguồn dùng Random Forest để kiểm tra khả năng suy ra tỉnh quê quán. Các kết quả mang tên bốn mô hình Transformer được tính bằng hệ số giả định. Thời gian và bộ nhớ là giá trị đặt trước. Các kết luận về xếp hạng, bảo mật hoặc tuân thủ trong bản thảo dưới đây chưa được kiểm chứng độc lập.
+
 # Báo cáo Nghiên cứu Khoa học: Đánh giá Khả năng Chống chịu Bảo mật trước các Mô hình Đối thủ Transformer
 **Tác giả:** Nhóm Nghiên cứu Trí tuệ Nhân tạo  
 **Phiên bản Hệ thống:** v1.2.0  
